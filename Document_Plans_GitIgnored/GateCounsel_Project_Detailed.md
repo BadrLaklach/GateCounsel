@@ -32,7 +32,7 @@
 
 **GateCounsel** is an autonomous, multi-agent system that performs web application penetration testing the way a human security researcher would: it explores a target application, decides which vulnerabilities are worth investigating, attempts to actually exploit them, confirms whether the exploit genuinely worked, and produces a structured, professional report — all while staying inside a strictly enforced, human-approved scope.
 
-What distinguishes GateCounsel from a generic "AI hacking agent" is **specialization by vulnerability class**. Instead of a single general-purpose agent trying to reason about every possible attack with one shallow system prompt, GateCounsel routes each testing opportunity to a dedicated **expert agent** — one per vulnerability class (XSS, SQL Injection, SSRF, IDOR, CSRF, Auth/JWT flaws, etc.). Each expert is strengthened with retrieval-augmented generation (RAG) over real security documentation (PortSwigger Web Security Academy, OWASP references) and, for the best-documented classes, a lightweight fine-tuned model adapter (LoRA).
+What distinguishes GateCounsel from a generic "AI hacking agent" is **specialization by vulnerability class**. Instead of a single general-purpose agent trying to reason about every possible attack with one shallow system prompt, GateCounsel routes each testing opportunity to a dedicated **expert agent** — one per vulnerability class (XSS, SQL Injection, SSRF, IDOR, CSRF, Auth/JWT flaws, etc.). Each expert is strengthened with retrieval-augmented generation (RAG) over curated security documentation (HackTricks-derived and PayloadsAllTheThings cross-checked notes, with PortSwigger/OWASP concepts as the curation guide); lightweight fine-tuned adapters (LoRA) are a deferred research track behind the RAG baseline (decision recorded November 2026 — the reviewed corpora are too thin to train adapters that beat retrieval-augmented prompting).
 
 GateCounsel is designed as the **offensive counterpart** to a prior project, MANTIS (an AI cybersecurity copilot that finds and *fixes* vulnerable code via multi-agent orchestration). Where MANTIS is defensive, GateCounsel is offensive — together they form a coherent specialization: **AI-driven offensive and defensive security automation.**
 
@@ -271,17 +271,15 @@ See [Section 8](#8-vulnerability-expert-agents) for full detail.
 Each expert agent shares the same interface (input: endpoint + context from recon; output: structured attack plan) but differs in how "expert" it actually is:
 
 ### 8.1 Tier 1 — RAG-only experts (baseline, guaranteed to work)
-- Built on a single shared open-weight base model (e.g., Qwen2.5-7B or Llama-3.1-8B).
-- Strengthened with retrieval-augmented generation over a curated knowledge base per vulnerability class: PortSwigger Web Security Academy write-ups, OWASP Testing Guide entries, public CTF write-ups.
+- Built on one strong generalist LLM behind the OpenAI-compatible client (working decision: GLM flash; November 2026 — the original open-weight SLM base-model idea was superseded when per-class fine-tuning was deferred).
+- Strengthened with retrieval-augmented generation over a curated knowledge base per vulnerability class. **The retrieval substrate is implemented**: the `knowledge/` corpus (41 chunks, 7 classes) and the `rag/` hybrid retrieval layer (BM25 + vector fusion) — see `rag/README.md`. Reviewed task→verdict datasets double as few-shot exemplar pools.
 - No model training required — fast to build, reliable, and the guaranteed working baseline for the whole project.
-- Covers: SSRF, IDOR, CSRF, Auth/JWT (and XSS/SQLi if the Tier 2 stretch goal is not reached).
+- Covers all classes; the MVP build starts with the XSS expert end-to-end per `EXPERT_AGENTS_SPEC.md`.
 
-### 8.2 Tier 2 — Fine-tuned experts (stretch goal)
-- For the 1–2 best-documented classes (candidates: XSS, SQLi), a lightweight **LoRA adapter** is fine-tuned on top of the same shared base model.
-- Training data: curated (vulnerable context → correct payload/reasoning) pairs derived from PortSwigger labs, disclosed bug bounty reports, and CTF write-ups.
-- Training performed with **Unsloth** (QLoRA, 4-bit) on a free Colab/Kaggle GPU (T4).
-- At inference, the same base model is reused; only the relevant adapter is hot-swapped in — cheap to serve.
-- **Evaluation goal:** directly compare the fine-tuned expert against its Tier-1 (RAG-only) counterpart on identical test cases, to measure whether fine-tuning meaningfully improves detection accuracy over strong prompting + retrieval alone.
+### 8.2 Tier 2 — Fine-tuned experts (stretch goal — DEFERRED November 2026)
+- **Status:** deferred behind the RAG baseline. The reviewed corpora (70–170 examples per class, 5 of 7 classes) are too thin to train adapters expected to beat Tier 1, and the datasets' 7-field output schema drifts from the (still unfrozen) `ExpertVerdict` contract — both must be fixed before this track reopens.
+- Original design, kept for when it reopens: for the 1–2 best-documented classes (candidates: XSS, SQLi), a lightweight **LoRA adapter** fine-tuned on top of a shared base model; training with **Unsloth** (QLoRA, 4-bit) on a free Colab/Kaggle GPU; the same base model reused at inference with the relevant adapter hot-swapped in.
+- **Evaluation goal when reopened:** directly compare the fine-tuned expert against its Tier-1 (RAG-only) counterpart on identical test cases, using the eval harness built for the Tier-1 comparison.
 
 ---
 

@@ -1,5 +1,7 @@
 # GateCounsel — Full Project Roadmap
 
+> **Status note (10 November 2026):** the Phase-7 RAG baseline this roadmap calls for is now implemented — the reviewed per-class corpus under `knowledge/` and the hybrid retrieval layer under `rag/` (see [`rag/README.md`](../rag/README.md)), with provenance, versioned ingestion, and an offline test suite. Expert agents are the active build target (Tier 1 first: one strong generalist LLM — working decision GLM flash — plus per-class retrieval and few-shot exemplars). Fine-tuning (LoRA) stays deferred behind the RAG baseline, as Phase 8 already recommends. See [Current Implementation Architecture](CURRENT_IMPLEMENTATION_ARCHITECTURE.md) for the code-grounded snapshot.
+
 ## 1. Project definition
 
 ### Proposed title

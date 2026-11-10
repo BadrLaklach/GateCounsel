@@ -1,6 +1,8 @@
 # GateCounsel MVP Roadmap — Fast, Safe, End-to-End
 
-> **Maintained plan:** update this roadmap whenever the agreed MVP scope, architecture, or acceptance criteria change. Keep it aligned with [Target MVP Architecture](TARGET_MVP_ARCHITECTURE.md). Last reviewed: 2026-10-16.
+> **Maintained plan:** update this roadmap whenever the agreed MVP scope, architecture, or acceptance criteria change. Keep it aligned with [Target MVP Architecture](TARGET_MVP_ARCHITECTURE.md). Last reviewed: 2026-11-10.
+>
+> **Status note (10 November 2026):** the expert knowledge-retrieval substrate is now implemented — a per-class reviewed corpus under `knowledge/` (41 chunks, provenance manifest) and a retrieval layer under `rag/` (BM25 + ChromaDB vector + hybrid RRF fusion, versioned idempotent ingestion); see [`rag/README.md`](../rag/README.md). Working provider decision for the Tier-1 experts: GLM flash behind the existing OpenAI-compatible client, chosen after the per-class LoRA track was deferred for thin reviewed data (70–170 examples per class).
 
 ## 1. MVP objective
 
@@ -22,7 +24,7 @@ The MVP proves the architecture across these five vulnerability classes. It does
 | Output | Report Agent writes canonical JSON and Markdown from verified findings and run context; sanitized screenshots/logs are artifacts. |
 | DevOps | Docker Compose plus a GitHub Actions workflow that starts, tests, collects artifacts, and destroys the lab. |
 | UI | No dashboard. Use FastAPI OpenAPI docs or a CLI command. |
-| Expert knowledge retrieval | Small, reviewed local collections for XSS, IDOR, SQLi, SSRF, and open redirect expert RAG; local ChromaDB is the planned implementation. A large RAG corpus and fine-tuning/LoRA are deferred. |
+| Expert knowledge retrieval | Small, reviewed local collections for XSS, IDOR, SQLi, SSRF, and open redirect expert RAG — **now implemented** (`knowledge/` corpus + `rag/` hybrid retrieval over local ChromaDB; jwt_misconfig and auth_bypass collections exist for the seven-class planner but are hand-written pending a gathered corpus). A large RAG corpus and fine-tuning/LoRA remain deferred. |
 
 ## 3. MVP architecture
 

@@ -170,3 +170,18 @@ No. Nothing is wired to runtime; the resources are inert reference data. The iss
 
 **"What did you actually check?"**
 Every file under `training_resources/` was read in full, plus `EXPERT_AGENTS_SPEC.md`, `EXPLOIT_AGENT_SPEC.md`, the MVP roadmap, the target architecture doc, and the 13 October audit. No files were modified; the review was read-only.
+
+---
+
+## 10. Resolution update — 10 November 2026
+
+Where each open decision from this review stands today:
+
+1. **HackTricks as canonical resource — ADOPTED and realized.** The reviewed compact notes and generated corpora became the source for the `knowledge/` retrieval corpus (41 chunks across all seven planner classes, one technique per chunk, per-chunk provenance citing the pinned commit and license, format-gated by `tests/test_knowledge.py`). The manifest discipline this review praised carried over to `knowledge/manifest.json`.
+2. **PayloadsAllTheThings — PARTIALLY REHABILITATED, new role.** The merged datasets were **not** wired into training or the RAG store. Decision (November 2026): task→verdict JSONLs are the **few-shot exemplar pool** for Tier-1 experts, and PAllTheThings material contributes payload-family cross-checks cited in knowledge chunks. Its old 7-field schema and missing provenance remain blockers for any fine-tuning track (see 5 below).
+3. **DVWA knowledge base — STILL QUARANTINED, unresolved.** No authorization record exists; the same-host `plan.json` issue is also still open. Both remain flagged in [Current Implementation Architecture](CURRENT_IMPLEMENTATION_ARCHITECTURE.md) §8.
+4. **Stale `EXPLOIT_AGENT_SPEC.md` pointer — STILL OPEN.** To be fixed when the exploit agent build starts; the canonical vocabulary anchor is now `knowledge/` + the HackTricks-derived datasets.
+5. **Corpus growth — deferred by design.** The corpus is deliberately thin (41 chunks) until the Tier-1 experts run and their graded failures identify the missing knowledge (failure-driven growth). Negative controls beyond the XSS fixture remain a gap to close with that growth.
+6. **Fine-tuning track — DEFERRED.** The MVP expert plan is Tier-1 only (one strong generalist LLM — working decision GLM flash — plus per-class RAG and the few-shot pools). The schema drift this review identified (7-field legacy data vs the 16-field `ExpertVerdict`) is now the first blocking item if/when fine-tuning reopens; `ExpertVerdict` is still unfrozen pending the expert build.
+
+*(The 13 October audit document this note cites was retired in the 10 November documentation refresh; its still-open findings live on in Current Implementation Architecture §8–9.)*
