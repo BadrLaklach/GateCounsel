@@ -1,0 +1,97 @@
+{
+  "doc_format": 1,
+  "note": "generated - edit payloads.src.json and rerun python -m rag.gen_payloads",
+  "payloads": {
+    "jwt-01-alg-none": [
+      {
+        "encoding": "base64url jwt segments",
+        "lab_safe": true,
+        "signal": "acceptance with a NONE/dummy-signature variant proves algorithm handling",
+        "source": "hand-written lab fixture, case-variant family",
+        "value": "<re-encoded-header alg:NONE>.<original-payload-segments>.<dummy>",
+        "when": "first 'none' spelling rejected; verifier matches case-insensitively"
+      },
+      {
+        "encoding": "base64url jwt segments",
+        "lab_safe": true,
+        "signal": "endpoint accepts the unsigned token and serves the same authenticated content",
+        "source": "hand-written lab fixture, standard alg:none protocol",
+        "value": "<re-encoded-header alg:none>.<original-payload-segments>.",
+        "when": "token's own alg header is trusted by the verifier; keep payload claims byte-identical, drop the signature segment"
+      },
+      {
+        "encoding": "base64url jwt segments",
+        "lab_safe": true,
+        "signal": "dummy signature accepted where empty was rejected",
+        "source": "hand-written lab fixture, dummy-segment family",
+        "value": "<re-encoded-header alg:none>.<original-payload-segments>.<dummy-signature>",
+        "when": "verifier requires a non-empty third segment but does not check it"
+      }
+    ],
+    "jwt-02-weak-signing-secret": [
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "endpoint accepts the self-signed token indistinguishably from the issued one",
+        "source": "hand-written lab fixture, offline-crack protocol",
+        "value": "<self-signed HS256 token for the same seeded principal, lab-secret>",
+        "when": "HS256 header and the seeded weak lab secret verifies offline against the issued token"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "verification succeeds offline; forged token accepted",
+        "source": "hand-written lab fixture, dictionary family",
+        "value": "<self-signed token, secret='secret'>",
+        "when": "first dictionary candidate against the fixture token"
+      }
+    ],
+    "jwt-03-kid-header-injection": [
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "algorithm-confusion token accepted by an RS256-issuing service",
+        "source": "hand-written lab fixture, RS256-to-HS256 confusion",
+        "value": "<HS256 token signed with the disclosed RS256 public key bytes>",
+        "when": "asymmetric deployment accepts the token's alg; public key reused as HMAC secret"
+      },
+      {
+        "encoding": "base64url jwt segments",
+        "lab_safe": true,
+        "signal": "empty-key verification accepts the forged token",
+        "source": "hand-written lab fixture, kid-path family",
+        "value": "<header with kid=\"../../../dev/null\">.<payload>.<empty-consistent-signature>",
+        "when": "kid selects a verification key by file path and the app runs on a filesystem with /dev/null semantics emulated by the fixture"
+      }
+    ],
+    "jwt-04-verification-gaps": [
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "expired token still serves normal authenticated content",
+        "source": "hand-written lab fixture, lifetime gap",
+        "value": "<expired fixture token, claims unchanged>",
+        "when": "the lab's seeded expired token; lifetime enforcement in question"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "admin-indicative fixture content served after the single-claim change",
+        "source": "hand-written lab fixture, claim-trust gap",
+        "value": "<token re-signed with the lab secret, role claim changed user->admin>",
+        "when": "authority claims are trusted without server-side derivation; exactly one claim changed"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "the other principal's seeded data served to the first session",
+        "source": "hand-written lab fixture, sub-mismatch gap",
+        "value": "<token re-signed with the lab secret, sub changed to second seeded principal>",
+        "when": "identity claims accepted without session-ownership cross-check"
+      }
+    ]
+  },
+  "source_hash": "9f9410c257f8bb905ccd7f4db3b8995b8d1100112c92d5a3c69364c6372c47bb",
+  "version": "e945b3adce2a",
+  "vuln_class": "jwt_misconfig"
+}

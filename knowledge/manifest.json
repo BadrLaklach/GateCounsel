@@ -34,6 +34,11 @@
   ],
   "curation": {
     "method": "Chunks were written in the project's own words from the compact notes, the derived example corpora, and standard published technique categories. Each chunk carries its source line; no upstream text or raw payload lists are copied verbatim.",
+    "payload_library": {
+      "purpose": "Technique-linked payload examples (knowledge/<class>/payloads.src.json, curated) generated into versioned artifacts (payloads.json) by rag/gen_payloads.py. Entries mirror ExpertVerdict vocabulary; consumption is fail-closed against staleness and hand-edits.",
+      "intended_role": "The library is the intended future vocabulary source for the Exploit Agent's harmless-lab allowlist; every entry carries provenance for the verdict audit trail.",
+      "committed_artifacts_note": "Generated payloads.json files are committed deliberately (precedent: this manifest) for cross-pipeline use; revisit if multi-variant payload sets are needed."
+    },
     "hand_written_classes": [
       "jwt_misconfig",
       "auth_bypass"

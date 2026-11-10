@@ -112,6 +112,45 @@ index) is env-gated to keep the default suite offline and fast:
 GATECOUNSEL_EMBEDDINGS_E2E=1 python -m unittest tests.test_rag
 ```
 
+## Payload library
+
+Each technique chunk has curated example payloads bound to it — the exact
+strings an expert proposes, with their own selection logic. Payloads never
+live inside chunks (that would bloat the embedded documents and dilute
+retrieval anchors); they are sidecars, invisible to retrieval and the
+vector index (both read `*.md` only).
+
+- **Source of truth:** `knowledge/<class>/payloads.src.json` — the only
+  file you edit. Map of technique chunk-id → payload records
+  (`value`, `when`, `signal`, `encoding`?, `lab_safe`, `source`).
+- **Generated artifact:** `python -m rag.gen_payloads [classes...]`
+  validates the whole class before writing, normalizes ordering, and
+  writes `payloads/<class>/payloads.json` with a content-addressed
+  `version` and the `source_hash`. Idempotent and byte-stable
+  (canonical serialization, `\n` newlines) — rerun it after any edit.
+- **Consumption:** `rag/payloads.py` — `load_class_payloads()` reads only
+  the artifact and fails closed when it is stale (source edited without
+  regenerating) or hand-edited; `PayloadLibrary.payloads_for(chunks)` is
+  the join for retrieved context; `render_payload_block(chunks, library)`
+  emits a compact delimited REFERENCE block (one line per payload:
+  value — when — signal — source) so reference data never masquerades as
+  instructions.
+- **Cardinality & safety rules (enforced at generation, re-checked at
+  load):** one payload belongs to exactly one technique (duplicates across
+  techniques only with different `when` conditions); context maps carry no
+  payloads; ≥1 payload per technique chunk; ≤8 per chunk (selection logic
+  beats dumps); every entry cites provenance; lab policy rejects
+  cloud-metadata shapes, destructive SQL verbs, alternate schemes, delays
+  over 5s, and absolute URLs to hosts outside {demo-target,
+  ssrf-sentinel, fixture.lab}.
+
+Documented exception: the generated `payloads.json` artifacts are
+committed (precedent: `manifest.json`) so other pipelines — expert
+prompts, the future Exploit-Agent allowlist derivation, dataset tooling —
+consume a stable, versioned artifact. Revisit trigger: if multi-variant
+payload sets are ever needed, move artifacts out of git into a release
+step; the version stamp already supports it.
+
 ## Adding a chunk
 
 Copy the format, keep one technique per file at 100–300 words, cite the

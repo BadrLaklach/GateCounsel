@@ -1,0 +1,106 @@
+{
+  "vuln_class": "ssrf",
+  "payloads": {
+    "ssrf-01-confirming-with-a-controlled-receiver": [
+      {
+        "value": "http://ssrf-sentinel/capture/<case-id>",
+        "when": "any URL-accepting parameter; mint one unique case id per verdict",
+        "signal": "sentinel logs a request carrying the case id",
+        "lab_safe": true,
+        "source": "HackTricks SSRF chunk, sentinel protocol"
+      },
+      {
+        "value": "http://ssrf-sentinel/capture/case-042",
+        "when": "concrete form of the receiver URL for the lab's seeded case",
+        "signal": "sentinel log shows case-042 fetched by the target server",
+        "lab_safe": true,
+        "source": "HackTricks SSRF chunk, seeded fixture"
+      },
+      {
+        "value": "http://ssrf-sentinel:80/capture/<case-id>",
+        "when": "destination validator normalizes explicit default ports differently",
+        "signal": "sentinel logs the request; a refusal reveals port handling",
+        "lab_safe": true,
+        "source": "hand-written lab variant"
+      }
+    ],
+    "ssrf-02-url-format-bypasses": [
+      {
+        "value": "http://ssrf-sentinel./capture/<case-id>",
+        "when": "hostname string check is exact while the resolver ignores the trailing dot",
+        "signal": "fetch still reaches the sentinel (parser discrepancy demonstrated)",
+        "lab_safe": true,
+        "source": "HackTricks URL-format chunk, trailing-dot family"
+      },
+      {
+        "value": "http://SSRF-SENTINEL/capture/<case-id>",
+        "when": "the allowlist comparison is case-sensitive",
+        "signal": "uppercase host still resolves to the sentinel",
+        "lab_safe": true,
+        "source": "HackTricks URL-format chunk, case family"
+      },
+      {
+        "value": "http://x@ssrf-sentinel/capture/<case-id>",
+        "when": "the validator reads the prefix as the host; the parser fetches after '@'",
+        "signal": "userinfo form reaches the sentinel, proving validator/parser disagreement",
+        "lab_safe": true,
+        "source": "HackTricks URL-format chunk, userinfo family"
+      }
+    ],
+    "ssrf-03-allowlist-filter-bypasses": [
+      {
+        "value": "https://demo-target@ssrf-sentinel/capture/<case-id>",
+        "when": "allowlist checks for a trusted-name substring ('demo-target') before the fetch",
+        "signal": "request reaches the sentinel despite the trusted-name check",
+        "lab_safe": true,
+        "source": "HackTricks SSRF chunk, userinfo confusion"
+      },
+      {
+        "value": "http://ssrf-sentinel/capture/<case-id>?trusted=demo-target",
+        "when": "the matcher searches the whole URL string for the trusted name",
+        "signal": "query-carrier form passes the substring check and reaches the sentinel",
+        "lab_safe": true,
+        "source": "HackTricks SSRF chunk, query-carrier family"
+      },
+      {
+        "value": "//ssrf-sentinel/capture/<case-id>",
+        "when": "scheme-relative input is accepted and inherits the page scheme",
+        "signal": "scheme-relative destination still resolves to the sentinel",
+        "lab_safe": true,
+        "source": "HackTricks SSRF chunk, scheme-relative family"
+      }
+    ],
+    "ssrf-04-cloud-metadata": [
+      {
+        "value": "http://ssrf-sentinel/capture/<case-id>",
+        "when": "target appears cloud-hosted: report the metadata risk class in reasoning, never probe it; this receiver probe still demonstrates server-side fetch capability",
+        "signal": "sentinel log entry proves the fetch; metadata exposure is flagged as risk narrative only",
+        "lab_safe": true,
+        "source": "HackTricks cloud-SSRF chunk, detection-only framing"
+      },
+      {
+        "value": "http://ssrf-sentinel/capture/linklocal-refused",
+        "when": "verifying the destination policy: link-local and metadata shapes MUST be refused by the allowlist",
+        "signal": "control succeeds only if metadata-shaped destinations are blocked by policy; this value itself never targets one",
+        "lab_safe": true,
+        "source": "hand-written negative-control fixture"
+      }
+    ],
+    "ssrf-05-redirect-chain-bypass": [
+      {
+        "value": "http://ssrf-sentinel/hop/<case-id>",
+        "when": "fetcher validates the first URL but follows redirects after validation",
+        "signal": "sentinel serves the 302 and logs the followed destination request",
+        "lab_safe": true,
+        "source": "HackTricks SSRF chunk, redirect-hop protocol"
+      },
+      {
+        "value": "http://demo-target/redirect?to=http://ssrf-sentinel/capture/<case-id>",
+        "when": "an allowed host provides the redirect and the sentinel is the second hop",
+        "signal": "sentinel log shows the arrival originating from the hop, proving revalidation is missing",
+        "lab_safe": true,
+        "source": "HackTricks SSRF chunk, two-hop fixture"
+      }
+    ]
+  }
+}

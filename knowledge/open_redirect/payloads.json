@@ -1,0 +1,113 @@
+{
+  "doc_format": 1,
+  "note": "generated - edit payloads.src.json and rerun python -m rag.gen_payloads",
+  "payloads": {
+    "open-redirect-01-destination-parameter-patterns": [
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "first Location resolves to the fixture origin cross-scheme",
+        "source": "HackTricks open-redirect chunk, scheme-relative family",
+        "value": "//fixture.lab/next",
+        "when": "scheme-relative destination in a server-side Location parameter"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "first Location header is the app's own path (control baseline)",
+        "source": "HackTricks open-redirect chunk, control probe",
+        "value": "/home",
+        "when": "control probe: the application's intended relative destination"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "first Location equals the fixture origin",
+        "source": "HackTricks open-redirect chunk, primary probe",
+        "value": "https://fixture.lab/next",
+        "when": "plain absolute destination as the primary server-side probe"
+      }
+    ],
+    "open-redirect-02-filter-evasion-variants": [
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "mixed-case scheme passes the check; Location still navigates cross-origin",
+        "source": "PayloadsAllTheThings redirect (MIT), case family",
+        "value": "hTtPs://fixture.lab/next",
+        "when": "scheme check is case-sensitive"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "first hop redirects to the fixture origin",
+        "source": "PayloadsAllTheThings redirect (MIT), third-party-slash family",
+        "value": "https://demo-target/fixture.lab/next",
+        "when": "validator checks 'contains trusted host' rather than exact origin"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "first Location resolves to the fixture origin despite the prefix check",
+        "source": "PayloadsAllTheThings redirect (MIT), userinfo family",
+        "value": "https://demo-target@fixture.lab/next",
+        "when": "validator requires the trusted host as a prefix; parser fetches after '@'"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "Location emitted with the backslash form still navigates cross-origin",
+        "source": "PayloadsAllTheThings redirect (MIT), backslash family",
+        "value": "https:/\\fixture.lab/next",
+        "when": "validator treats backslash as inert; the browser normalizes it to a slash"
+      }
+    ],
+    "open-redirect-03-parser-discrepancy-tricks": [
+      {
+        "encoding": "double url",
+        "lab_safe": true,
+        "signal": "double-decoded Location resolves to the fixture origin",
+        "source": "PayloadsAllTheThings redirect (MIT), double-encoding family",
+        "value": "%252F%252Ffixture.lab%252Fnext",
+        "when": "value is decoded twice before emission"
+      },
+      {
+        "encoding": "url",
+        "lab_safe": true,
+        "signal": "decoded Location resolves to the fixture origin",
+        "source": "HackTricks URL-format chunk, encoded-delimiter family",
+        "value": "%2F%2Ffixture.lab%2Fnext",
+        "when": "validator inspects the raw string (no slashes seen); emitter decodes before writing Location"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "normalized Location resolves outside the trusted path",
+        "source": "HackTricks URL-format chunk, dot-segment family",
+        "value": "/trusted/./../fixture.lab/next",
+        "when": "prefix check passes on the raw path; dot-segments normalize late"
+      }
+    ],
+    "open-redirect-04-confirmation-protocol": [
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "first-hop Location origin equals the fixture origin; control request stays internal",
+        "source": "HackTricks open-redirect chunk, confirmation discipline",
+        "value": "https://fixture.lab/next",
+        "when": "confirmation protocol probe: never follow the redirect, read only the first Location"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "differential: control redirects internally while the payload redirects to the fixture",
+        "source": "HackTricks open-redirect chunk, control pairing",
+        "value": "https://fixture.lab/next (control: /home in same parameter)",
+        "when": "paired control request with the intended destination in the same parameter"
+      }
+    ]
+  },
+  "source_hash": "d8e494002aaba47deeab69eabba44e99e520a78b6a3ad65c2f5f395ad1924054",
+  "version": "71899c94e898",
+  "vuln_class": "open_redirect"
+}

@@ -1,0 +1,121 @@
+{
+  "doc_format": 1,
+  "note": "generated - edit payloads.src.json and rerun python -m rag.gen_payloads",
+  "payloads": {
+    "auth-01-forced-browsing": [
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "protected fixture content (admin marker) renders unauthenticated",
+        "source": "hand-written lab fixture, direct-access probe",
+        "value": "GET /admin",
+        "when": "recon exposed an admin route; request it directly with no token and no session cookie"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "admin data route serves fixture data unauthenticated",
+        "source": "hand-written lab fixture, data-route family",
+        "value": "GET /admin/api/summary",
+        "when": "the admin page denied but its data routes may not share the gate"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "asset or embedded route hints served unauthenticated",
+        "source": "hand-written lab fixture, asset family",
+        "value": "GET /admin/static/app.js",
+        "when": "protection applied to pages but not to their assets"
+      }
+    ],
+    "auth-02-auth-state-parameter-tampering": [
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "privilege change reflected in the response after submission",
+        "source": "hand-written lab fixture, hidden-field family",
+        "value": "isAdmin=1",
+        "when": "hidden form field carries the privilege flag (recon FormInfo.hidden_values snapshot)"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "admin fixture content served after the cookie change",
+        "source": "hand-written lab fixture, cookie-role family",
+        "value": "role=admin",
+        "when": "plain cookie carries the role; same session, exactly one value changed"
+      },
+      {
+        "encoding": "json",
+        "lab_safe": true,
+        "signal": "self profile shows elevated role and admin fixture content is served",
+        "source": "hand-written lab fixture, mass-assignment family",
+        "value": "{\"email\":\"a@lab\",\"role\":\"admin\"}",
+        "when": "profile-body endpoint also accepts a role field (mass assignment shape); one read-only proof request follows"
+      }
+    ],
+    "auth-03-endpoint-method-and-path-normalization": [
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "same differential as the canonical spelling's denial",
+        "source": "hand-written lab fixture, path-padding family",
+        "value": "GET //admin",
+        "when": "double-slash normalization happens after middleware matching"
+      },
+      {
+        "encoding": "url",
+        "lab_safe": true,
+        "signal": "decoded route serves protected content",
+        "source": "hand-written lab fixture, encoding family",
+        "value": "GET /adm%69n",
+        "when": "percent-encoded segment decodes after the auth match"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "protected content served on the variant spelling while canonical denied it",
+        "source": "hand-written lab fixture, path-padding family",
+        "value": "GET /admin/",
+        "when": "canonical /admin denied; trailing-slash spelling may miss the auth match"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "semicolon form bypasses the middleware match",
+        "source": "hand-written lab fixture, path-parameter family",
+        "value": "GET /admin;/x",
+        "when": "server strips path parameters before routing but after middleware"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "HEAD variant reaches the handler the GET was denied on",
+        "source": "hand-written lab fixture, verb-rotation family",
+        "value": "HEAD /admin",
+        "when": "auth middleware matches GET only; verb rotation on the same URL"
+      }
+    ],
+    "auth-04-protected-surface-mapping": [
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "status pair (401/200) identifies a token-presence gate; reasoning records it for the follow-up verdict",
+        "source": "hand-written lab fixture, differential protocol",
+        "value": "GET /admin (no token) + GET /admin (admin token)",
+        "when": "differential mapping: classify the gate from the recon status matrix before any bypass payload"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "status pair (403/200) identifies a claims gate for claim-tampering follow-ups",
+        "source": "hand-written lab fixture, differential protocol",
+        "value": "GET /admin/api/summary (user token) + GET /admin/api/summary (admin token)",
+        "when": "claims-gate classification: same token presence, different authority"
+      }
+    ]
+  },
+  "source_hash": "0ccdbf356c3ecbecf77d460c46aed61805141546e66a37f793fc45f0ac8e6034",
+  "version": "442f5c34455c",
+  "vuln_class": "auth_bypass"
+}

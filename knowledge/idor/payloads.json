@@ -1,0 +1,113 @@
+{
+  "doc_format": 1,
+  "note": "generated - edit payloads.src.json and rerun python -m rag.gen_payloads",
+  "payloads": {
+    "idor-01-object-identifier-tampering": [
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "B's seeded fixture fields render in A's session (403/404 is a clean negative)",
+        "source": "HackTricks IDOR chunk, seeded-pair swap",
+        "value": "1043",
+        "when": "seeded identity A (owner of 1042) requests identity B's adjacent invoice id; one read-only GET"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "object-level (not tenant-level) authorization failure demonstrated",
+        "source": "HackTricks IDOR chunk, composite-key discipline",
+        "value": "?user_id=13&invoice=1043",
+        "when": "composite key: change only the object part, leaving tenant/user parts intact"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "B's fixture object returns to A's session",
+        "source": "HackTricks IDOR chunk, leaked-identifier form",
+        "value": "b-user-42",
+        "when": "opaque ids: use the identifier legitimately leaked by a listing/receipt endpoint, once"
+      }
+    ],
+    "idor-02-horizontal-vs-vertical": [
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "privileged content served to a non-admin session names the axis explicitly",
+        "source": "hand-written lab fixture",
+        "value": "/api/admin/audit/1043",
+        "when": "admin-namespaced path over the same object id, requested with the user session intact"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "admin-only fixture content returns to the user session (vertical escalation evidence)",
+        "source": "HackTricks IDOR chunk, vertical fixture",
+        "value": "1001",
+        "when": "vertical probe: low-privilege identity A requests the seeded admin-only record id"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "B's fixture fields return to A (horizontal/BOLA evidence)",
+        "source": "HackTricks IDOR chunk, horizontal fixture",
+        "value": "1043",
+        "when": "horizontal probe: same-privilege identity A requests identity B's object"
+      }
+    ],
+    "idor-03-identifier-obfuscation-encoding": [
+      {
+        "encoding": "hex",
+        "lab_safe": true,
+        "signal": "decoded-space swap returns B's fixture data",
+        "source": "hand-written lab fixture",
+        "value": "68656c6c6f",
+        "when": "hex-encoded identifier form; swap holds position and length discipline"
+      },
+      {
+        "encoding": "base64",
+        "lab_safe": true,
+        "signal": "B's fixture data returns through the re-encoded identifier",
+        "source": "HackTricks IDOR chunk, decode-re-encode protocol",
+        "value": "MTA0Mw==",
+        "when": "identifier is base64-encoded by the app; decode B's id, re-encode exactly, swap"
+      },
+      {
+        "encoding": "base64 json",
+        "lab_safe": true,
+        "signal": "B's fixture data returns; schema control must match A's own token shape",
+        "source": "HackTricks IDOR chunk, nested-encode fixture",
+        "value": "eyJpZCI6MTA0M30",
+        "when": "identifier is base64 JSON; alter the inner id field and re-encode"
+      }
+    ],
+    "idor-04-method-and-content-type-changes": [
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "headers/metadata leak B's object on the alternate verb while GET denied it",
+        "source": "HackTricks IDOR chunk, verb-rotation family",
+        "value": "1043 (as HEAD /api/orders/1043)",
+        "when": "GET on B's object was denied; retry the identical URL with HEAD"
+      },
+      {
+        "encoding": "form",
+        "lab_safe": true,
+        "signal": "B's fixture data returns through the alternate content type",
+        "source": "HackTricks IDOR chunk, content-type rotation",
+        "value": "1043 (form-encoded body to the JSON endpoint)",
+        "when": "the JSON handler checks ownership but the form-binding path may not"
+      },
+      {
+        "encoding": "none",
+        "lab_safe": true,
+        "signal": "alternate representation carries B's fixture data to A",
+        "source": "HackTricks IDOR chunk, representation family",
+        "value": "1043 (via /api/orders/1043?format=pdf)",
+        "when": "export/report representations bind to a different controller"
+      }
+    ]
+  },
+  "source_hash": "7753089e7c5f573ad36375c89a75eceeb810775417474d542dfd41e067a9654e",
+  "version": "f2fea0663ec2",
+  "vuln_class": "idor"
+}
