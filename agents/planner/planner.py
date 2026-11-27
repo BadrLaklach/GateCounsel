@@ -19,7 +19,12 @@ import logging
 import time
 from typing import Any, Mapping, TypedDict
 
-from agents.planner.client.llm_client import LLMClient, extract_json_object, llm_config_from_env
+from agents.planner.client.llm_client import (
+    DEFAULT_TIMEOUT,
+    LLMClient,
+    extract_json_object,
+    llm_config_from_env,
+)
 from agents.planner.engine.rule_engine import RuleEngine
 from agents.planner.models.plan_models import AttackPlan, PlanSummary, PlanTask
 from agents.recon.core.models import SiteMap
@@ -59,7 +64,7 @@ class AttackPlanner:
             model=cfg.get("llm_model"),
         )
         if llm_cfg and self._llm_requested is not False:
-            timeout = float(cfg.get("llm_timeout", 25.0))
+            timeout = float(cfg.get("llm_timeout", DEFAULT_TIMEOUT))
             self.llm_client = LLMClient(llm_cfg, timeout=timeout)
             self.llm_model = llm_cfg["model"]
         elif self._llm_requested is True:

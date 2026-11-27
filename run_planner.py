@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 from agents.planner import AttackPlanner, PlannerConfig
+from agents.planner.client.llm_client import DEFAULT_TIMEOUT as DEFAULT_LLM_TIMEOUT
 from agents.recon.core.models import SiteMap
 
 
@@ -28,9 +29,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max-tasks", type=int, default=40, help="Cap on number of planned tasks (default: 40)")
     p.add_argument("--min-priority", type=int, default=0, help="Drop tasks scoring below this (0-100)")
     p.add_argument("--no-llm", action="store_true", help="Skip the LLM re-ranking pass (rules only)")
-    p.add_argument("--llm-model", default=None, help="Override LLM model (default: gemini-3.5-flash-lite)")
+    p.add_argument("--llm-model", default=None, help="Override LLM model (default: the configured provider's model, e.g. glm-5.3-flash)")
     p.add_argument("--llm-base-url", default=None, help="Override OpenAI-compatible base URL")
-    p.add_argument("--llm-timeout", type=float, default=25.0, help="LLM request timeout seconds")
+    p.add_argument("--llm-timeout", type=float, default=DEFAULT_LLM_TIMEOUT, help="LLM request timeout seconds (default: %(default)s; reasoning models think at length)")
     p.add_argument("-v", "--verbose", action="store_true", help="Debug logging")
     p.add_argument("-q", "--quiet", action="store_true", help="Only warnings/errors")
     return p

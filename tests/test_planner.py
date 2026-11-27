@@ -206,6 +206,34 @@ class LlmClientTests(unittest.TestCase):
                 cfg = llm_config_from_env()
         self.assertEqual(cfg["api_key"], "from-file")
 
+    def test_llm_config_glm_key_selects_glm_endpoint_and_model(self):
+        with mock.patch.dict(os.environ, {"GLM_API_KEY": "glm-key"}, clear=True), mock.patch(
+            "agents.planner.client.llm_client._repo_dotenv_paths", return_value=[]
+        ):
+            cfg = llm_config_from_env()
+        self.assertEqual(cfg["api_key"], "glm-key")
+        self.assertEqual(cfg["base_url"], "https://open.bigmodel.cn/api/paas/v4/")
+        self.assertEqual(cfg["model"], "glm-5.3-flash")
+
+    def test_llm_config_glm_key_wins_over_gemini_key(self):
+        env = {"GLM_API_KEY": "glm-key", "GEMINI_API_KEY": "gemini-key"}
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch(
+            "agents.planner.client.llm_client._repo_dotenv_paths", return_value=[]
+        ):
+            cfg = llm_config_from_env()
+        self.assertEqual(cfg["api_key"], "glm-key")
+        self.assertIn("bigmodel", cfg["base_url"])
+
+    def test_llm_config_explicit_env_overrides_glm_defaults(self):
+        env = {"GLM_API_KEY": "glm-key", "LLM_BASE_URL": "http://localhost:8000/v1/",
+               "LLM_MODEL": "custom-model"}
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch(
+            "agents.planner.client.llm_client._repo_dotenv_paths", return_value=[]
+        ):
+            cfg = llm_config_from_env()
+        self.assertEqual(cfg["base_url"], "http://localhost:8000/v1/")
+        self.assertEqual(cfg["model"], "custom-model")
+
     def test_llm_config_none_without_key(self):
         with mock.patch.dict(os.environ, {}, clear=True), mock.patch(
             "agents.planner.client.llm_client._repo_dotenv_paths",
